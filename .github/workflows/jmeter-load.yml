@@ -41,7 +41,9 @@ jobs:
         run: JMETER="$HOME/apache-jmeter-$JMETER_VERSION/bin/jmeter" ./performance-jmeter/run.sh
       - name: Add the table to the run page
         if: always()
-        run: cat performance-jmeter/results/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+        run: |
+          cat performance-jmeter/results/summary.md >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=JMeter results::$(python3 -c "import json;print(json.dumps(json.load(open('performance-jmeter/results/summary.json'))))")"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
