@@ -23,7 +23,8 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r python-selenium/requirements.txt
       - name: Run Selenium tests
-        run: pytest -q python-selenium --junitxml=python-selenium/report.xml
+        run: |
+          for i in 1 2 3; do pytest -q python-selenium --junitxml=python-selenium/report.xml || true; python python-selenium/results_table.py python-selenium/report.xml; done; false
       - name: Show the result of every check
         if: always()
         run: python python-selenium/results_table.py python-selenium/report.xml

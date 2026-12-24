@@ -10,6 +10,12 @@ def driver():
     options.add_argument('--headless=new')
     options.add_argument('--no-sandbox')
     options.add_argument('--disable-dev-shm-usage')
+    # The demo password is on Chrome's leaked list. Its warning covers the page and swallows clicks.
+    options.add_experimental_option('prefs', {
+        'credentials_enable_service': False,
+        'profile.password_manager_enabled': False,
+        'profile.password_manager_leak_detection': False,
+    })
     browser = webdriver.Chrome(options=options)
     browser.set_window_size(1440, 1000)
     yield browser
