@@ -2,6 +2,8 @@ import pytest
 from pathlib import Path
 from selenium import webdriver
 
+from known_bugs import KNOWN_BUGS
+
 ARTIFACTS = Path(__file__).parent.parent / 'artifacts'
 
 @pytest.fixture
@@ -30,3 +32,10 @@ def pytest_runtest_makereport(item, call):
         if browser:
             ARTIFACTS.mkdir(exist_ok=True)
             browser.save_screenshot(str(ARTIFACTS / f'{item.name}.png'))
+
+
+def pytest_collection_modifyitems(items):
+    # A known bug doesn't turn the run red. If it gets fixed, xfail_strict does, so the list stays true.
+    for item in items:
+        if item.name in KNOWN_BUGS:
+            item.add_marker(pytest.mark.xfail(reason=KNOWN_BUGS[item.name]))

@@ -1,0 +1,71 @@
+{
+  "limits": {
+    "p95Ms": 500,
+    "errorPercent": 1
+  },
+  "steps": [
+    {
+      "users": 25,
+      "requests": 660,
+      "perSecond": 22.8,
+      "medianMs": 101,
+      "p95Ms": 102,
+      "errorPercent": 0.0,
+      "passed": true
+    },
+    {
+      "users": 50,
+      "requests": 1312,
+      "perSecond": 45.4,
+      "medianMs": 100,
+      "p95Ms": 102,
+      "errorPercent": 0.0,
+      "passed": true
+    },
+    {
+      "users": 100,
+      "requests": 2588,
+      "perSecond": 88.8,
+      "medianMs": 103,
+      "p95Ms": 159,
+      "errorPercent": 0.0,
+      "passed": true
+    },
+    {
+      "users": 150,
+      "requests": 2938,
+      "perSecond": 100.3,
+      "medianMs": 512,
+      "p95Ms": 581,
+      "errorPercent": 0.0,
+      "passed": false
+    },
+    {
+      "users": 200,
+      "requests": 2930,
+      "perSecond": 100.3,
+      "medianMs": 1000,
+      "p95Ms": 1069,
+      "errorPercent": 0.27,
+      "passed": false
+    },
+    {
+      "users": 250,
+      "requests": 4183,
+      "perSecond": 142.5,
+      "medianMs": 1084,
+      "p95Ms": 1102,
+      "errorPercent": 30.05,
+      "passed": false
+    },
+    {
+      "users": 300,
+      "requests": 5644,
+      "perSecond": 192.1,
+      "medianMs": 1074,
+      "p95Ms": 1102,
+      "errorPercent": 48.19,
+      "passed": false
+    }
+  ]
+}

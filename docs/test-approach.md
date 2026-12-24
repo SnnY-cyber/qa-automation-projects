@@ -7,7 +7,9 @@ These examples answer a narrow question: can a reviewer see the critical behavio
 | Risk / behavior | Check | Why this level |
 |---|---|---|
 | A valid user can complete a purchase | Playwright checkout flow | It exercises login, inventory, cart contents, and confirmation in one path.
-| Invalid credentials are rejected | Selenium negative-login check | The error should be visible to the user without reaching inventory.
+| Invalid credentials are rejected | Selenium login error checks | The error should be visible to the user without reaching inventory. |
+| A bug affects only some users | Selenium checks for five demo users | The same check gives a different result for each user. |
+| The API slows down under load | JMeter steps from 25 to 300 users | Response time and errors only change once requests start to queue. |
 | A known API response has the expected fields | Postman/Newman and Playwright API checks | Contract failures are faster to isolate outside the UI.
 | A submitted demo resource returns a create response | Newman POST check | Confirms response shape/status; the demo service does not persist writes.
 | An unknown resource returns not found | API negative-path check | Covers a useful boundary without adding test data setup.
