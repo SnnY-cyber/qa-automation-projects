@@ -1,0 +1,50 @@
+name: JMeter load test
+on:
+  push:
+    paths:
+      - 'performance-jmeter/**'
+      - '!performance-jmeter/**.md'
+      - '!performance-jmeter/results/**'
+      - '.github/workflows/jmeter-load.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  JMETER_VERSION: 5.6.3
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v4
+        id: jmeter
+        with:
+          path: ~/apache-jmeter-${{ env.JMETER_VERSION }}
+          key: jmeter-${{ env.JMETER_VERSION }}
+      - name: Download JMeter
+        if: steps.jmeter.outputs.cache-hit != 'true'
+        run: |
+          cd "$RUNNER_TEMP"
+          url="https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-$JMETER_VERSION.tgz"
+          curl -fsSLO "$url" && curl -fsSLO "$url.sha512"
+          sha512sum -c "apache-jmeter-$JMETER_VERSION.tgz.sha512"
+          tar -xzf "apache-jmeter-$JMETER_VERSION.tgz" -C "$HOME"
+      - name: Run the load test
+        run: JMETER="$HOME/apache-jmeter-$JMETER_VERSION/bin/jmeter" ./performance-jmeter/run.sh
+      - name: Add the table to the run page
+        if: always()
+        run: cat performance-jmeter/results/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jmeter-results
+          path: performance-jmeter/results/
+          if-no-files-found: ignore
