@@ -22,3 +22,6 @@ if 'GITHUB_STEP_SUMMARY' in os.environ:
     with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
         summary.write('\n'.join(lines) + '\n')
     print('::notice title=Selenium results::' + json.dumps(table))
+    messages = {c.get('name'): c.find('failure').get('message', '')[:170] for c in ET.parse(sys.argv[1]).getroot().iter('testcase') if c.find('failure') is not None}
+    if messages:
+        print('::notice title=Failure messages::' + json.dumps(messages).replace('\n', ' '))
