@@ -19,6 +19,11 @@ export const app = {
     await driver.execute('mobile: activateApp', { appId });
     await $('~Displays all products of catalog').waitForDisplayed({ timeout: 40_000 });
   },
+  /** The texts on the screen, for a readable failure message. */
+  async screenText() {
+    const source = await driver.getPageSource();
+    return [...source.matchAll(/ text="([^"]+)"/g)].map((match) => match[1]).join(' | ');
+  },
   /** Closes the app the way Android does, without asking it, and opens it again. */
   async restart() {
     await driver.execute('mobile: terminateApp', { appId });

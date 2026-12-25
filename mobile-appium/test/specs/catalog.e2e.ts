@@ -49,7 +49,7 @@ describe('Product list', () => {
   knownBug('opens every product', '19 of 24 crash the app', async () => {
     for (const name of allProducts) {
       if (await app.crashesAfter(() => catalog.tap(name))) crashing.push(name);
-      else await expect(product.name).toHaveText(name);
+      else if ((await product.name.getText().catch(() => '')) !== name) throw new Error(`${name} did not open. On the screen: ${await app.screenText()}`);
       await app.restart(); // the list starts from the top again
     }
     console.log(`Opened without a crash: ${allProducts.filter((name) => !crashing.includes(name)).join(', ')}`);

@@ -1,4 +1,4 @@
-import { mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const config: WebdriverIO.Config = {
@@ -10,7 +10,7 @@ export const config: WebdriverIO.Config = {
   waitforTimeout: 15_000,
   logLevel: 'warn',
   services: [['appium', { args: { relaxedSecurity: true, log: './results/appium.log' } }]],
-  reporters: ['spec', ['junit', { outputDir: './results', outputFileFormat: ({ cid }: { cid: string }) => `junit-${cid}.xml` }]],
+  reporters: ['spec'],
   capabilities: [{
     platformName: 'Android',
     'appium:automationName': 'UiAutomator2',
@@ -21,8 +21,12 @@ export const config: WebdriverIO.Config = {
     'appium:uiautomator2ServerInstallTimeout': 120_000,
     'appium:adbExecTimeout': 120_000,
   }],
-  onPrepare: () => { mkdirSync('./results/screenshots', { recursive: true }); },
+  onPrepare: () => {
+    rmSync('./results', { recursive: true, force: true });
+    mkdirSync('./results/screenshots', { recursive: true });
+  },
   afterTest: async (test, _context, { passed }) => {
+    appendFileSync('./results/tests.jsonl', JSON.stringify({ screen: test.parent, title: test.title, passed }) + '\n');
     if (!passed) await driver.saveScreenshot(`./results/screenshots/${test.title.replace(/\W+/g, '-').slice(0, 80)}.png`);
   },
 };

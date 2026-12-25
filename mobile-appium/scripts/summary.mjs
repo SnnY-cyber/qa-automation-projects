@@ -1,18 +1,11 @@
 // Writes the results as a table for the GitHub Actions run page.
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
-const text = (s) => s.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-let bugs = 0, passed = 0, failed = 0;
-const rows = [];
-for (const file of readdirSync('results').filter((name) => /^junit.*\.xml$/.test(name)).sort()) {
-  const xml = readFileSync(`results/${file}`, 'utf8');
-  for (const suite of xml.matchAll(/<testsuite\b[^>]*? name="([^"]*)"[^>]*>([\s\S]*?)<\/testsuite>/g)) {
-    for (const test of suite[2].matchAll(/<testcase\b[^>]*? name="([^"]*)"[^>]*?(?:\/>|>([\s\S]*?)<\/testcase>)/g)) {
-      const [, title, bug] = text(test[1]).match(/^(.*?)(?: \[known bug: (.*)\])?$/);
-      const broken = /<(failure|error)/.test(test[2] ?? '');
-      if (broken) failed++; else if (bug) bugs++; else passed++;
-      rows.push(`| ${text(suite[1])} | ${title} | ${broken ? '**failed**' : bug ? `known bug: ${bug}` : 'pass'} |`);
-    }
-  }
-}
-console.log(`## ${passed} passed, ${bugs} known bugs, ${failed} failed\n\n| Screen | Check | Result |\n|---|---|---|\n${rows.join('\n')}`);
+const count = { pass: 0, bug: 0, fail: 0 };
+const rows = readFileSync('results/tests.jsonl', 'utf8').trim().split('\n').map((line) => {
+  const { screen, title, passed } = JSON.parse(line);
+  const [, check, bug] = title.match(/^(.*?)(?: \[known bug: (.*)\])?$/);
+  count[!passed ? 'fail' : bug ? 'bug' : 'pass']++;
+  return `| ${screen} | ${check} | ${!passed ? '**failed**' : bug ? `known bug: ${bug}` : 'pass'} |`;
+});
+console.log(`## ${count.pass} passed, ${count.bug} known bugs, ${count.fail} failed\n\n| Screen | Check | Result |\n|---|---|---|\n${rows.join('\n')}`);

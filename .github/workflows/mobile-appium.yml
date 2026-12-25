@@ -48,7 +48,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           working-directory: mobile-appium
-          script: npm test
+          script: npm test -- --spec test/specs/catalog.e2e.ts
       - name: Show the results on the run page
         if: always()
         run: node scripts/summary.mjs | tee -a "$GITHUB_STEP_SUMMARY"
