@@ -2,7 +2,7 @@
 
 [![Playwright](https://github.com/SnnY-cyber/qa-automation-projects/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/SnnY-cyber/qa-automation-projects/actions/workflows/tests.yml) [![Selenium](https://github.com/SnnY-cyber/qa-automation-projects/actions/workflows/selenium-python.yml/badge.svg?branch=main)](https://github.com/SnnY-cyber/qa-automation-projects/actions/workflows/selenium-python.yml) [![Newman](https://github.com/SnnY-cyber/qa-automation-projects/actions/workflows/postman-newman.yml/badge.svg?branch=main)](https://github.com/SnnY-cyber/qa-automation-projects/actions/workflows/postman-newman.yml) [![JMeter](https://github.com/SnnY-cyber/qa-automation-projects/actions/workflows/jmeter-load.yml/badge.svg?branch=main)](https://github.com/SnnY-cyber/qa-automation-projects/actions/workflows/jmeter-load.yml)
 
-My test automation projects: web, API, load and mobile. Most of them test public practice sites, and two test small apps I keep in this repo. None of it comes from my job.
+My test automation projects: web, API, load and mobile. Most of them test public practice sites, and two test small apps I keep in this repo. None of the code comes from my job.
 
 ## Projects
 
