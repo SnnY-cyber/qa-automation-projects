@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My line</title>
+<link rel="icon" href="data:,">
+<style>
+body{margin:0;font:17px/1.5 system-ui,sans-serif;background:#eef0fb;color:#14163a}
+main{max-width:420px;margin:0 auto;padding:28px 20px}
+section{background:#fff;border-radius:12px;padding:20px;margin-top:16px}
+label{display:block;font-weight:600;margin-bottom:12px}
+input{display:block;width:100%;box-sizing:border-box;padding:11px;font:inherit;border:1px solid #7a7fa8;border-radius:8px;margin-top:4px}
+button{font:inherit;font-weight:600;padding:11px 18px;border:0;border-radius:8px;background:#2b35d8;color:#fff;cursor:pointer}
+li{display:flex;justify-content:space-between;align-items:center;margin-top:10px}ul{list-style:none;padding:0;margin:0}
+h1{margin:0}h2{margin:0 0 10px;font-size:19px}[role=alert]{color:#a81c34;font-weight:600}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script type="module">
+const app = document.querySelector('#app');
+const saved = {
+  // A damaged record must not stop the app from opening.
+  read() { try { return JSON.parse(localStorage.getItem('session'))?.token ?? null; } catch { this.clear(); return null; } },
+  write(token) { localStorage.setItem('session', JSON.stringify({ token })); },
+  clear() { localStorage.removeItem('session'); },
+};
+
+async function call(method, path, body, headers = {}) {
+  const response = await fetch(path, { method, headers: { authorization: `Bearer ${saved.read()}`, 'content-type': 'application/json', ...headers }, body: body && JSON.stringify(body) });
+  const data = await response.json();
+  if (!response.ok) throw Object.assign(new Error(data.error), { status: response.status });
+  return data;
+}
+
+function signIn(message = '') {
+  app.innerHTML = `<h1>My line</h1><section><form><p role="alert"></p>
+    <label>Phone number<input name="phone" inputmode="tel" autocomplete="off"></label>
+    <label>PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off"></label><button>Sign in</button></form></section>`;
+  const alert = app.querySelector('[role=alert]');
+  alert.textContent = message;
+  app.querySelector('form').onsubmit = async (event) => {
+    event.preventDefault();
+    try {
+      saved.write((await call('POST', '/api/login', Object.fromEntries(new FormData(event.target)))).token);
+      home();
+    } catch (error) { alert.textContent = error.message; }
+  };
+}
+
+async function guard(action, alert) {
+  try { return await action(); } catch (error) {
+    if (error.status === 401) { saved.clear(); signIn('Your session has expired. Sign in again.'); }
+    else if (alert) alert.textContent = error.message; else throw error;
+  }
+}
+
+async function home(notice = '') {
+  await guard(async () => {
+    const [me, packages] = await Promise.all([call('GET', '/api/me'), call('GET', '/api/packages')]);
+    app.innerHTML = `<h1>My line</h1><p role="status"></p><p role="alert"></p>
+      <section><h2>Balance</h2><p><strong data-testid="balance"></strong></p><p>SIM: <span data-testid="sim"></span></p><p>Package: <span data-testid="package"></span></p></section>
+      <section><h2>Top up</h2><form><label>Amount (TL)<input name="amount" type="number"></label><button>Top up</button></form></section>
+      <section><h2>Packages</h2><ul></ul></section>
+      <section><h2>eSIM</h2><button id="esim">Switch to eSIM</button></section>`;
+    const alert = app.querySelector('[role=alert]');
+    const show = (data) => {
+      app.querySelector('[data-testid=balance]').textContent = `${data.balance} TL`;
+      app.querySelector('[data-testid=sim]').textContent = data.sim;
+      app.querySelector('[data-testid=package]').textContent = data.activePackage ?? 'none';
+    };
+    const run = (action) => { alert.textContent = ''; return guard(async () => show(await action()), alert); };
+    show(me);
+    app.querySelector('[role=status]').textContent = notice;
+    app.querySelector('form').onsubmit = (event) => { event.preventDefault(); run(() => call('POST', '/api/top-ups', { amount: Number(event.target.amount.value) })); };
+    for (const item of packages) {
+      const row = document.createElement('li');
+      row.innerHTML = `<span>${item.name}, ${item.price} TL</span><button aria-label="Buy ${item.name}">Buy</button>`;
+      row.querySelector('button').onclick = () => run(() => call('POST', '/api/purchases', { packageId: item.id }, { 'idempotency-key': crypto.randomUUID() }));
+      app.querySelector('ul').append(row);
+    }
+    // The payment page is opened with the session token, then a deep link brings the user back.
+    app.querySelector('#esim').onclick = () => { location.href = `/payment#session=${saved.read()}`; };
+  });
+}
+
+function payment() {
+  app.innerHTML = '<h1>eSIM payment</h1><section><p>Your eSIM is ready.</p><button>Return to the app</button></section>';
+  app.querySelector('button').onclick = () => { location.href = '/app/esim-done'; };
+}
+
+async function esimDone() {
+  history.replaceState(null, '', '/app');
+  await guard(async () => { await call('POST', '/api/esim'); await home('You are now on eSIM'); });
+}
+
+if (location.pathname === '/payment') payment();
+else if (!saved.read()) signIn();
+else if (location.pathname === '/app/esim-done') esimDone();
+else home();
+</script>
+</body>
+</html>

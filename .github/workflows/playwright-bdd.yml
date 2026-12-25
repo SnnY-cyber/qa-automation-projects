@@ -1,0 +1,41 @@
+name: Playwright BDD
+on:
+  push:
+    paths:
+      - 'playwright-bdd/**'
+      - '.github/workflows/playwright-bdd.yml'
+  pull_request:
+    paths:
+      - 'playwright-bdd/**'
+      - '.github/workflows/playwright-bdd.yml'
+  schedule:
+    - cron: '41 4 * * 1' # Mondays
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bdd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: playwright-bdd
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: playwright-bdd/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cucumber-report
+          path: |
+            playwright-bdd/reports/
+            playwright-bdd/test-results/
+          if-no-files-found: ignore
