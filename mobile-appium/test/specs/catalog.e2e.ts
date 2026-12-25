@@ -1,6 +1,6 @@
 import { knownBug } from '../known-bug';
 import { app } from '../screens/app';
-import { catalog, type Sort } from '../screens/catalog';
+import { allProducts, catalog, type Sort } from '../screens/catalog';
 import { product } from '../screens/product';
 
 describe('Product list', () => {
@@ -36,17 +36,27 @@ describe('Product list', () => {
 
   it('opens the first product', async () => {
     const [first] = await catalog.names();
-    await catalog.tapNumber(1);
+    expect(await app.crashesAfter(() => catalog.tapNumber(1))).toBe(false);
     await expect(product.name).toHaveText(first);
   });
 
-  knownBug('opens the second product', 'the app crashes', () => catalog.tapNumber(2), async () => {
-    await product.addButton.waitForDisplayed({ timeout: 8_000 });
-    expect(await app.isRunning()).toBe(true);
-  });
+  let crashed = true;
+  knownBug('opens the second product', 'the app crashes', async () => {
+    crashed = await app.crashesAfter(() => catalog.tapNumber(2));
+  }, async () => { expect(crashed).toBe(false); });
 
-  knownBug('opens a product further down the list', 'the app crashes', () => catalog.tap('Sauce Labs Bike Light'), async () => {
-    await product.addButton.waitForDisplayed({ timeout: 8_000 });
-    expect(await app.isRunning()).toBe(true);
-  });
+  const crashing: string[] = [];
+  knownBug('opens every product', '19 of 24 crash the app', async () => {
+    for (const name of allProducts) {
+      if (await app.crashesAfter(() => catalog.tap(name))) {
+        crashing.push(name);
+        await app.open();
+      } else {
+        await expect(product.name).toHaveText(name);
+        await driver.back();
+        await catalog.list.waitForDisplayed();
+      }
+    }
+    expect(crashing.length === 0 || crashing.length === 19).toBe(true);
+  }, async () => { expect(crashing).toEqual([]); });
 });

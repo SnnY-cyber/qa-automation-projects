@@ -2,6 +2,16 @@ import { byId } from './app';
 
 export type Sort = 'Ascending order by name' | 'Descending order by name' | 'Ascending order by price' | 'Descending order by price';
 
+const colours: [string, string[]][] = [
+  ['Sauce Labs Backpack', ['green', 'orange', 'red', 'violet', 'yellow']],
+  ['Sauce Labs Bike Light', []],
+  ['Sauce Labs Bolt T-Shirt', ['blue', 'green', 'red', 'yellow']],
+  ['Sauce Labs Fleece Jacket', ['blue', 'brown', 'green', 'pink', 'red']],
+  ['Sauce Labs Onesie', []],
+  ['Test.allTheThings() T-Shirt', ['pink', 'purple', 'turquoise', 'yellow']],
+];
+export const allProducts = colours.flatMap(([name, list]) => [name, ...list.map((colour) => `${name} (${colour})`)]);
+
 export const catalog = {
   get list() { return $('~Displays all products of catalog'); },
   async sortBy(order: Sort) {

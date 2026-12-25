@@ -19,8 +19,18 @@ export const app = {
     await driver.execute('mobile: activateApp', { appId });
     await $('~Displays all products of catalog').waitForDisplayed({ timeout: 40_000 });
   },
-  async isRunning() {
-    return (await driver.execute('mobile: queryAppState', { appId })) === 4;
+  /** The process id of the app, or an empty string if it isn't running. */
+  async processId() {
+    const output = await driver.execute('mobile: shell', { command: 'pidof', args: [appId] }).catch(() => '');
+    return String(output).trim();
+  },
+  /** Android can reopen an app after a crash, so a closed screen proves nothing. A crash always ends the process. */
+  async crashesAfter(action: () => Promise<void>) {
+    const before = await this.processId();
+    if (!before) throw new Error('The app was not running before the action');
+    await action();
+    await driver.pause(3_000);
+    return (await this.processId()) !== before;
   },
   /** Fills a field and closes the keyboard, which can cover the next one. */
   async fill(id: string, value: string) {

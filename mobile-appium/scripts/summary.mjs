@@ -6,8 +6,8 @@ let bugs = 0, passed = 0, failed = 0;
 const rows = [];
 for (const file of readdirSync('results').filter((name) => /^junit.*\.xml$/.test(name)).sort()) {
   const xml = readFileSync(`results/${file}`, 'utf8');
-  for (const suite of xml.matchAll(/<testsuite name="([^"]*)"[^>]*>([\s\S]*?)<\/testsuite>/g)) {
-    for (const test of suite[2].matchAll(/<testcase [^>]*?name="([^"]*)"[^>]*?(?:\/>|>([\s\S]*?)<\/testcase>)/g)) {
+  for (const suite of xml.matchAll(/<testsuite\b[^>]*? name="([^"]*)"[^>]*>([\s\S]*?)<\/testsuite>/g)) {
+    for (const test of suite[2].matchAll(/<testcase\b[^>]*? name="([^"]*)"[^>]*?(?:\/>|>([\s\S]*?)<\/testcase>)/g)) {
       const [, title, bug] = text(test[1]).match(/^(.*?)(?: \[known bug: (.*)\])?$/);
       const broken = /<(failure|error)/.test(test[2] ?? '');
       if (broken) failed++; else if (bug) bugs++; else passed++;

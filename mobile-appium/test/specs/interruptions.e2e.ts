@@ -17,11 +17,13 @@ describe('Interruptions', () => {
     await openAddressForm();
     await app.fill('fullNameET', 'Ada Test');
     const phoneNumber = '5550000000';
-    await driver.execute('mobile: gsmCall', { phoneNumber, action: 'call' });
-    await driver.pause(4_000);
-    await driver.execute('mobile: gsmCall', { phoneNumber, action: 'cancel' });
+    const crashed = await app.crashesAfter(async () => {
+      await driver.execute('mobile: gsmCall', { phoneNumber, action: 'call' });
+      await driver.pause(4_000);
+      await driver.execute('mobile: gsmCall', { phoneNumber, action: 'cancel' });
+    });
     await expect(byId('fullNameET')).toHaveText('Ada Test');
-    expect(await app.isRunning()).toBe(true);
+    expect(crashed).toBe(false);
   });
 
   it('can still add to the cart without a connection', async () => {
