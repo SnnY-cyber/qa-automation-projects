@@ -34,12 +34,20 @@ export const app = {
     const output = await driver.execute('mobile: shell', { command: 'pidof', args: [appId, '||', 'true'] });
     return String(output).trim();
   },
-  /** Android can reopen an app after a crash, so a closed screen proves nothing. A crash always ends the process. */
+  /**
+   * Android can reopen an app after a crash, so a closed screen proves nothing. What counts is that the process ended.
+   * After repeated crashes Android shows "keeps stopping" first and ends the process when that is closed.
+   */
   async crashesAfter(action: () => Promise<void>) {
     const before = await this.processId();
     if (!before) throw new Error('The app was not running before the action');
     await action();
     await driver.pause(3_000);
+    const closeApp = $('android=new UiSelector().resourceId("android:id/aerr_close")');
+    if (await closeApp.isDisplayed()) {
+      await closeApp.click();
+      return true;
+    }
     return (await this.processId()) !== before;
   },
   /** Fills a field and closes the keyboard, which can cover the next one. */
