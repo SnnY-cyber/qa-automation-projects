@@ -1,5 +1,5 @@
 import { knownBug } from '../known-bug';
-import { app, appId, byId } from '../screens/app';
+import { app, byId } from '../screens/app';
 import { cart } from '../screens/cart';
 import { catalog } from '../screens/catalog';
 import { product } from '../screens/product';
@@ -40,7 +40,6 @@ describe('Interruptions', () => {
 
   knownBug('keeps the cart after the app is closed', 'the cart is empty', async () => {
     await openCartWithBackpack();
-    await driver.execute('mobile: terminateApp', { appId });
-    await app.open();
+    await app.restart();
   }, async () => { await expect(catalog.badge).toHaveText('1', { wait: 3_000 }); });
 });

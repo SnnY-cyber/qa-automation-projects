@@ -48,15 +48,11 @@ describe('Product list', () => {
   const crashing: string[] = [];
   knownBug('opens every product', '19 of 24 crash the app', async () => {
     for (const name of allProducts) {
-      if (await app.crashesAfter(() => catalog.tap(name))) {
-        crashing.push(name);
-        await app.open();
-      } else {
-        await expect(product.name).toHaveText(name);
-        await driver.back();
-        await catalog.list.waitForDisplayed();
-      }
+      if (await app.crashesAfter(() => catalog.tap(name))) crashing.push(name);
+      else await expect(product.name).toHaveText(name);
+      await app.restart(); // the list starts from the top again
     }
-    expect(crashing.length === 0 || crashing.length === 19).toBe(true);
+    console.log(`Opened without a crash: ${allProducts.filter((name) => !crashing.includes(name)).join(', ')}`);
+    expect([0, 19]).toContain(crashing.length);
   }, async () => { expect(crashing).toEqual([]); });
 });

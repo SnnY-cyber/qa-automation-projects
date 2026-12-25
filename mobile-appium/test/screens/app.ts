@@ -19,9 +19,14 @@ export const app = {
     await driver.execute('mobile: activateApp', { appId });
     await $('~Displays all products of catalog').waitForDisplayed({ timeout: 40_000 });
   },
+  /** Closes the app the way Android does, without asking it, and opens it again. */
+  async restart() {
+    await driver.execute('mobile: terminateApp', { appId });
+    await this.open();
+  },
   /** The process id of the app, or an empty string if it isn't running. */
   async processId() {
-    const output = await driver.execute('mobile: shell', { command: 'pidof', args: [appId] }).catch(() => '');
+    const output = await driver.execute('mobile: shell', { command: 'pidof', args: [appId, '||', 'true'] });
     return String(output).trim();
   },
   /** Android can reopen an app after a crash, so a closed screen proves nothing. A crash always ends the process. */
