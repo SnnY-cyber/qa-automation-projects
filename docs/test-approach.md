@@ -7,6 +7,7 @@
 | A customer can't buy anything | Playwright, in the browser | Login, cart and checkout all have to work together |
 | A wrong password gets in, or shows no error | Selenium | The user has to see the message |
 | A bug affects only some users | Selenium, with five users | The same check passes for one user and fails for another |
+| A call or a lost connection breaks the app | Appium, in an Android emulator | It can't happen in a browser test |
 | The API slows down when it gets busy | JMeter, 25 to 300 users | One request at a time never shows it |
 | A field is missing from an API response | Postman and Playwright, without a browser | It's quicker to find there than through a page |
 | A record that doesn't exist returns the wrong status | Postman and Playwright, without a browser | It needs no test data |
@@ -21,5 +22,5 @@
 ## What these tests can't tell you
 
 - JSONPlaceholder answers `201` to a POST but doesn't save anything. The test only proves the response is right.
-- The Appium project has never run against a real app.
+- The Appium tests run in an emulator with one Android version. A real phone can behave differently.
 - The Jenkinsfile has never run on a Jenkins server.
