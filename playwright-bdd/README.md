@@ -2,7 +2,7 @@
 
 22 Gherkin scenarios for a small carrier app that lives in this folder: sign in, top up, buy a package, switch to eSIM. The app runs locally, so a demo site being down never breaks the tests.
 
-[Latest report](https://snny-cyber.github.io/qa-portfolio/reports/bdd/)
+[Latest report](https://bugracoskuntuna.com/reports/bdd/)
 
 ## Why eSIM has its own feature
 
