@@ -16,7 +16,7 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
     defaults:
       run:
         working-directory: mobile-appium
@@ -48,7 +48,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           working-directory: mobile-appium
-          script: npm test -- --spec test/specs/catalog.e2e.ts
+          script: npm test
       - name: Show the results on the run page
         if: always()
         run: node scripts/summary.mjs | tee -a "$GITHUB_STEP_SUMMARY"

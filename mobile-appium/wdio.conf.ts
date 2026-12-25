@@ -6,7 +6,7 @@ export const config: WebdriverIO.Config = {
   specs: ['./test/specs/**/*.e2e.ts'],
   maxInstances: 1,
   framework: 'mocha',
-  mochaOpts: { timeout: 600_000 },
+  mochaOpts: { timeout: 900_000 },
   waitforTimeout: 15_000,
   logLevel: 'warn',
   services: [['appium', { args: { relaxedSecurity: true, log: './results/appium.log' } }]],
