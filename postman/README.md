@@ -1,20 +1,22 @@
 # Postman API checks
 
-`QA-API-Checks.postman_collection.json` contains three checks against JSONPlaceholder:
+Three requests to JSONPlaceholder, a free practice API:
 
-- `GET /posts/1`: status and required response fields
-- `POST /posts`: status and echoed payload fields
-- `GET /posts/999999`: not-found status for an unknown resource
+| Request | Expected |
+|---|---|
+| `GET /posts/1` | 200, with the right ids and a title and body that aren't empty |
+| `POST /posts` | 201, and the response repeats what was sent |
+| `GET /posts/999999` | 404, because the post doesn't exist |
+
+JSONPlaceholder doesn't save new posts, so the POST check looks only at the response.
 
 ## Run
 
-Import the collection into Postman, or from the repository root run:
+Import the collection into Postman, or run it from the repo root with Newman:
 
 ```bash
 npm install --global newman@6
 newman run postman/QA-API-Checks.postman_collection.json
 ```
 
-The POST check only validates the demo response. JSONPlaceholder does not persist the created item, so this is not a persistence test. The assertions focus on response behavior rather than repeating the same checks through a browser.
-
-GitHub Actions runs Newman on changes under `postman/` and uploads a JUnit report. See [`../docs/test-approach.md`](../docs/test-approach.md) for the suite assumptions.
+GitHub Actions runs it when something in `postman/` changes and keeps the JUnit report.

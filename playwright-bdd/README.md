@@ -1,6 +1,6 @@
 # Playwright BDD: a mobile carrier app
 
-22 Gherkin scenarios for a small carrier app that lives in this folder: sign in, top up, buy a package, switch to eSIM. The app runs locally, so a demo site being down never breaks the tests.
+22 Gherkin scenarios for a small carrier app that lives in this folder: sign in, top up, buy a package, switch to eSIM. The app runs on your own machine, so the tests don't depend on a demo site.
 
 [Latest report](https://bugracoskuntuna.com/reports/bdd/)
 
@@ -15,7 +15,7 @@ At work I found an app that crashed after the switch to eSIM and never opened ag
 | `features/api`, `features/ui` | Scenarios |
 | `steps` | Step definitions |
 | `support` | API client, page object and fixtures |
-| `app` | The app under test, Node.js without dependencies |
+| `app` | The carrier app, plain Node.js |
 
 - There are three Playwright projects. `api` never opens a browser. `desktop` and `mobile` run the same UI scenarios at two screen sizes, which makes 30 tests in total.
 - Every scenario creates its own subscriber, so they can run in parallel and in any order.

@@ -1,6 +1,6 @@
 # Selenium: one store, five users
 
-SauceDemo is a practice store with users that are broken on purpose. This suite logs in as each one and runs the same seven checks, so a bug shows up as a difference between users.
+SauceDemo is a practice store with users that are broken on purpose. I sign in as each one and run the same seven checks. If a check passes for one user and fails for another, there is a bug.
 
 | Check | standard | problem | performance_glitch | error | visual |
 |---|---|---|---|---|---|

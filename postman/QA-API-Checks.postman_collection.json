@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "qa-portfolio-api-tests",
     "name": "QA Portfolio API Checks",
-    "description": "Data contract, create and negative-path checks using the public JSONPlaceholder demo API.",
+    "description": "Three checks against JSONPlaceholder, a free practice API.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [

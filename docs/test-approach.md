@@ -1,28 +1,25 @@
 # Test approach
 
-These examples answer a narrow question: can a reviewer see the critical behavior, reproduce a failure, and understand the limits of the result?
+## What is tested where
 
-## Coverage choices
-
-| Risk / behavior | Check | Why this level |
+| What could go wrong | Where I check it | Why there |
 |---|---|---|
-| A valid user can complete a purchase | Playwright checkout flow | It exercises login, inventory, cart contents, and confirmation in one path.
-| Invalid credentials are rejected | Selenium login error checks | The error should be visible to the user without reaching inventory. |
-| A bug affects only some users | Selenium checks for five demo users | The same check gives a different result for each user. |
-| The API slows down under load | JMeter steps from 25 to 300 users | Response time and errors only change once requests start to queue. |
-| A known API response has the expected fields | Postman/Newman and Playwright API checks | Contract failures are faster to isolate outside the UI.
-| A submitted demo resource returns a create response | Newman POST check | Confirms response shape/status; the demo service does not persist writes.
-| An unknown resource returns not found | API negative-path check | Covers a useful boundary without adding test data setup.
+| A customer can't buy anything | Playwright, in the browser | Login, cart and checkout all have to work together |
+| A wrong password gets in, or shows no error | Selenium | The user has to see the message |
+| A bug affects only some users | Selenium, with five users | The same check passes for one user and fails for another |
+| The API slows down when it gets busy | JMeter, 25 to 300 users | One request at a time never shows it |
+| A field is missing from an API response | Postman and Playwright, without a browser | It's quicker to find there than through a page |
+| A record that doesn't exist returns the wrong status | Postman and Playwright, without a browser | It needs no test data |
 
-## Implementation decisions
+## Rules I follow
 
-- Prefer the demo app's `data-test` attributes for controls, then wait for the next meaningful UI state before continuing.
-- Keep customer details synthetic and avoid credentials or internal URLs in the repository. The public demo login is documented by the demo site.
-- Assert outcomes such as a visible confirmation or expected response fields, not implementation details like CSS classes.
-- Keep visual comparison separate from the normal CI run because screenshot baselines vary by browser and operating system. Review baseline changes before accepting them.
+- On SauceDemo I find elements by `data-test`, because class names change with the design.
+- Tests check what the user sees or what the API returns.
+- Customer details are made up. The demo login is the one SauceDemo shows on its own page.
+- The screenshot test doesn't run in GitHub Actions. The same page looks slightly different in another browser or operating system, so it would fail for no reason.
 
-## Limits and next steps
+## What these tests can't tell you
 
-The demo store and JSONPlaceholder are external dependencies; their availability and behavior can change. JSONPlaceholder simulates writes, so a `201` response does not prove persistence. The Appium folder is only a starter until a licensed demo APK and device/emulator are supplied. The Jenkinsfile is an example pipeline and has not been run on a Jenkins server.
-
-The sample bug report in `web-api-automation/manual-qa-samples.md` is illustrative, not a filed defect. These projects are portfolio samples, not tests or code copied from Ericsson systems.
+- JSONPlaceholder answers `201` to a POST but doesn't save anything. The test only proves the response is right.
+- The Appium project has never run against a real app.
+- The Jenkinsfile has never run on a Jenkins server.

@@ -1,26 +1,35 @@
-# Manual QA samples
+# Manual test samples
 
-## Test scenario: guest checkout
+Both are for [SauceDemo](https://www.saucedemo.com/), a practice store.
+
+## Test case: buy one product
+
 **ID:** WEB-CHECKOUT-001  
-**Precondition:** User is signed in to the demo store and the inventory page is loaded.
+**Priority:** High  
+**Before you start:** Signed in as `standard_user`, on the product page, with an empty cart.
 
 | Step | Action | Expected result |
 |---|---|---|
-| 1 | Add an available item to cart | Cart badge increments to 1 |
-| 2 | Open cart and select Checkout | Customer information form appears |
-| 3 | Submit first name, last name and postal code | Order overview is displayed |
-| 4 | Finish checkout | Confirmation heading is shown |
+| 1 | Add a product to the cart | The cart badge shows 1 |
+| 2 | Open the cart and click Checkout | The customer form opens |
+| 3 | Fill in first name, last name and postal code, then click Continue | The order overview opens |
+| 4 | Click Finish | "Thank you for your order!" is shown |
 
-**Risk:** High. Checkout is a primary revenue path.  
-**Test data:** Standard demo account; synthetic customer details only.
+## Bug report: last name overwrites first name
 
-## Sample bug report
-**Title:** Checkout accepts a blank postal code  
-**Environment:** Desktop Chrome, demo store  
-**Severity:** Medium · **Priority:** High  
-**Steps:** Add an item → Checkout → enter first and last name → leave postal code blank → Continue.  
-**Expected:** Inline validation explains that postal code is required.  
-**Actual:** The checkout advances to the order overview.  
-**Evidence:** Attach a screenshot and browser trace from a reproducible run.
+**User:** `problem_user`  
+**Browser:** Chrome  
+**Severity:** High. This user can't finish an order.
 
-This is a portfolio example, not a claim about a live product defect. Verify behavior before filing against any real product.
+**Steps**
+
+1. Sign in as `problem_user`.
+2. Add a product to the cart, open the cart and click Checkout.
+3. Type `QA` as the first name.
+4. Type `Engineer` as the last name.
+
+**Expected:** The first name stays `QA` and the last name is `Engineer`.  
+**Actual:** What is typed as the last name goes into the first name field.  
+**Compare:** The form works for `standard_user`.
+
+SauceDemo leaves this bug in on purpose. My [Selenium tests](../python-selenium/README.md) found it, and `test_customer_form_keeps_what_was_typed` checks for it.

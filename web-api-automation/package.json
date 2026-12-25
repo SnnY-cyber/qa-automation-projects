@@ -2,7 +2,7 @@
   "name": "qa-web-api-automation",
   "version": "1.0.0",
   "private": true,
-  "description": "Playwright UI, API and visual regression examples for a QA portfolio",
+  "description": "Playwright tests for a practice store and a practice API",
   "scripts": {
     "test": "playwright test tests/ui.spec.ts tests/api.spec.ts",
     "test:all": "playwright test",

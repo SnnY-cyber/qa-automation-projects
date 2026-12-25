@@ -1,24 +1,26 @@
-# QA Mobile Appium Starter
+# Appium starter for Android
 
-A small Appium + WebdriverIO structure for Android UI automation. This is a starter template: it needs an Android app under test and a configured emulator or device before the example can run.
+The setup for Android tests with WebdriverIO and Appium, and one example test that opens the app and waits for its first screen. There is no app in the repo, so the test can't run until you add one.
 
-## Prerequisites
+## What you need
+
 - Node.js 20+
-- Android Studio, Android SDK and an emulator (or USB debugging enabled device)
-- Appium 2 with UiAutomator2 driver
-- A demo APK that you are permitted to test
+- Android Studio with an emulator, or a phone with USB debugging on
+- An APK you are allowed to test
 
-## Setup
+## Run
+
 ```bash
 npm install
 npx appium driver install uiautomator2
 ```
-Set `APP_PATH` to the local APK path, then start the emulator and run Appium in another terminal:
+
+Start the emulator, then point `APP_PATH` to the APK. WebdriverIO starts Appium by itself.
+
 ```bash
-$env:APP_PATH = 'C:\path\to\demo.apk'
-npx appium
+export APP_PATH=/path/to/demo.apk            # macOS, Linux
+$env:APP_PATH = 'C:\path\to\demo.apk'        # Windows PowerShell
 npm test
 ```
-On macOS/Linux, export `APP_PATH` with the shell's normal environment syntax.
 
-The sample test launches an app and checks that its first screen is visible. Replace the package/activity and selector with values from the selected demo app. Do not commit APKs unless licensing allows it.
+The test looks for an element with the accessibility id `home-screen`. Change it in [`test/pages/home.page.ts`](test/pages/home.page.ts) to one your app has.
